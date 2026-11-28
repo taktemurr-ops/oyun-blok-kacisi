@@ -4,8 +4,8 @@ import 'package:studio_core/core/level_plan.dart';
 import 'package:studio_core/core/rng.dart';
 
 /// QA kural testi: rastgele (yanlış dokunuşlar dahil) oynanışta tahta hiçbir
-/// zaman çözülemez duruma düşmemeli (referans oyunlarda kapalı blok çarpıp
-/// yerine döner; geri al olmadan kilitlenme olmamalı).
+/// zaman çözülemez duruma düşmemeli. Kapalı blok engele kadar kayar; bu,
+/// yalnız kendi şeridinde ilerlediği için kilitlenme yaratmaz (test ölçer).
 void main() {
   final rules = EscapeRules();
   final planner = LevelPlanner(gameId: rules.gameId, optionalMechanics: rules.optionalMechanics);
@@ -26,20 +26,5 @@ void main() {
       }
     }
     expect(deadlocks, 0, reason: 'çözülemez duruma düşülen oyun sayısı');
-  });
-
-  test('kapalı blok yerinde kalır, çarpma sayılır', () {
-    final l = rules.build(planner.spec(300)).puzzle;
-    final g = EscapeGame(l);
-    final i = [for (var k = 0; k < g.blocks.length; k++) if (!g.pathClear(g.blocks[k])) k].first;
-    final before = g.serialize();
-    final b = g.blocks[i];
-    final (x, y) = (b.x, b.y);
-    expect(g.tap(i), isNot(2));
-    expect((g.blocks[i].x, g.blocks[i].y), (x, y));
-    expect(g.bumps, 1);
-    expect(g.moves, 1);
-    g.undo();
-    expect(g.serialize(), before);
   });
 }
